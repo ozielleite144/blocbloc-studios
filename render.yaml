@@ -1,0 +1,36 @@
+# Blueprint de Deploy 1-Clique no Render.com (Web Service HTTPS + PostgreSQL Gerenciado)
+databases:
+  - name: blocbloc-db
+    databaseName: blocbloc
+    user: blocbloc_user
+    plan: free
+
+services:
+  - type: web
+    name: blocbloc-studios
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: blocbloc-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_PUBLIC_KEY
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false

@@ -1,0 +1,16 @@
+{
+  "name": "blocbloc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BlocBloc Studios - Plataforma de jogos 3D, criação de mundos (BlocMaker 3D), academia de inglês, avatares, loja Pix/Cartão e multiplayer em tempo real",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "node server/index.js",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm run dev --prefix client"
+  }
+}
