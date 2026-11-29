@@ -1,29 +1,17 @@
-# ===================== STAGE 1: Build React + Three.js Frontend =====================
-FROM node:20-alpine AS client-builder
-WORKDIR /app/client
-
-COPY client/package*.json ./
-RUN npm install --no-audit --no-fund
-
-COPY client/ ./
-RUN npm run build
-
-# ===================== STAGE 2: Production Node.js + Socket.io + PostgreSQL =====================
-FROM node:20-alpine AS runner
+﻿FROM node:20-alpine
 WORKDIR /app
+
+COPY blocbloc-v2-anuncios.zip ./
+RUN apk add --no-cache python3 \
+  && python3 -c "import zipfile, pathlib; z = zipfile.ZipFile('blocbloc-v2-anuncios.zip'); [(lambda p: (p.parent.mkdir(parents=True, exist_ok=True), p.write_bytes(z.read(i))))(pathlib.Path(i.filename.replace(chr(92), '/'))) for i in z.infolist() if not i.is_dir() and not i.filename.endswith(('/', chr(92)))]" \
+  && rm blocbloc-v2-anuncios.zip \
+  && mkdir -p server/data
+
+RUN npm install --prefix client --no-audit --no-fund && npm run build --prefix client
+RUN npm install --prefix server --omit=dev --no-audit --no-fund
 
 ENV NODE_ENV=production
 ENV PORT=3000
-
-COPY server/package*.json ./server/
-RUN npm install --prefix server --omit=dev --no-audit --no-fund
-
-COPY server/ ./server/
-COPY --from=client-builder /app/client/dist ./client/dist
-
 EXPOSE 3000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 
 CMD ["node", "server/index.js"]
