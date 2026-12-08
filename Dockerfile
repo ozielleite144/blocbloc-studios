@@ -1,17 +1,17 @@
-﻿FROM node:20-alpine
+FROM node:20-alpine
+RUN apk add --no-cache python3
 WORKDIR /app
 
-COPY blocbloc-v8-vida-real.zip ./
-RUN apk add --no-cache python3 \
-  && python3 -c "import zipfile, pathlib; z = zipfile.ZipFile('blocbloc-v8-vida-real.zip'); [(lambda p: (p.parent.mkdir(parents=True, exist_ok=True), p.write_bytes(z.read(i))))(pathlib.Path(i.filename.replace(chr(92), '/'))) for i in z.infolist() if not i.is_dir() and not i.filename.endswith(('/', chr(92)))]" \
-  && rm blocbloc-v8-vida-real.zip \
-  && mkdir -p server/data
+COPY blocbloc-v9-avatar.zip /tmp/blocbloc.zip
+RUN python3 -c "import zipfile, pathlib; z=zipfile.ZipFile('/tmp/blocbloc.zip'); bs=chr(92); [ (p := pathlib.Path('/app') / n.replace(bs, '/'), p.mkdir(parents=True, exist_ok=True) if n.endswith(('/', bs)) else (p.parent.mkdir(parents=True, exist_ok=True), p.write_bytes(z.read(n)))) for n in z.namelist() ]" \
+  && rm /tmp/blocbloc.zip
 
-RUN npm install --prefix client --no-audit --no-fund && npm run build --prefix client
-RUN npm install --prefix server --omit=dev --no-audit --no-fund
+WORKDIR /app/client
+RUN npm install --no-audit --no-fund && npm run build
+
+WORKDIR /app/server
+RUN npm install --omit=dev --no-audit --no-fund
 
 ENV NODE_ENV=production
-ENV PORT=3000
-EXPOSE 3000
-
-CMD ["node", "server/index.js"]
+EXPOSE 10000
+CMD ["node", "index.js"]
