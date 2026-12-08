@@ -1,10 +1,10 @@
 ﻿FROM node:20-alpine
 WORKDIR /app
 
-COPY blocbloc-v7-vozes.zip ./
+COPY blocbloc-v8-vida-real.zip ./
 RUN apk add --no-cache python3 \
-  && python3 -c "import zipfile, pathlib; z = zipfile.ZipFile('blocbloc-v7-vozes.zip'); [(lambda p: (p.parent.mkdir(parents=True, exist_ok=True), p.write_bytes(z.read(i))))(pathlib.Path(i.filename.replace(chr(92), '/'))) for i in z.infolist() if not i.is_dir() and not i.filename.endswith(('/', chr(92)))]" \
-  && rm blocbloc-v7-vozes.zip \
+  && python3 -c "import zipfile, pathlib; z = zipfile.ZipFile('blocbloc-v8-vida-real.zip'); [(lambda p: (p.parent.mkdir(parents=True, exist_ok=True), p.write_bytes(z.read(i))))(pathlib.Path(i.filename.replace(chr(92), '/'))) for i in z.infolist() if not i.is_dir() and not i.filename.endswith(('/', chr(92)))]" \
+  && rm blocbloc-v8-vida-real.zip \
   && mkdir -p server/data
 
 RUN npm install --prefix client --no-audit --no-fund && npm run build --prefix client
