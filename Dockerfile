@@ -2,7 +2,7 @@ FROM node:20-alpine
 RUN apk add --no-cache python3
 WORKDIR /app
 
-COPY blocbloc-v20-imperio-en.zip /tmp/app.zip
+COPY blocbloc-v21-imperio-20fases.zip /tmp/app.zip
 RUN python3 -c "import zipfile, os; z=zipfile.ZipFile('/tmp/app.zip'); bs=chr(92); [ (os.makedirs(os.path.dirname('/app/'+m.filename.replace(bs,'/')), exist_ok=True), open('/app/'+m.filename.replace(bs,'/'), 'wb').write(z.read(m))) for m in z.infolist() if not m.is_dir() ]; z.close()" && rm /tmp/app.zip
 
 ENV NODE_ENV=production
